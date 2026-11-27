@@ -1,33 +1,30 @@
 $(document).ready(function () {
-    // Init
     $('.image-section').hide();
     $('.loader').hide();
     $('#result').hide();
+
     function readURL(input) {
         if (input.files && input.files[0]) {
             var reader = new FileReader();
             reader.onload = function (e) {
-                $('#imagePreview').attr( 'src', e.target.result );
-            }
+                $('#imagePreview').attr('src', e.target.result);
+            };
             reader.readAsDataURL(input.files[0]);
         }
     }
+
     $("#imageUpload").change(function () {
         $('.image-section').show();
         $('#btn-predict').show();
-        $('#result').text('');
-        $('#result').hide();
+        $('#result').text('').hide().removeClass('res-good res-bad');
         readURL(this);
     });
-    // Predict
+
     $('#btn-predict').click(function () {
         var form_data = new FormData($('#upload-file')[0]);
-
-        // Show loading animation
         $(this).hide();
         $('.loader').show();
 
-        // Make prediction by calling api /predict
         $.ajax({
             type: 'POST',
             url: '/predict',
@@ -37,13 +34,30 @@ $(document).ready(function () {
             processData: false,
             async: true,
             success: function (data) {
-                // Get and display the result
                 $('.loader').hide();
-                $('#result').fadeIn(600);
-                $('#result').text(' Result:  ' + data.result);
-                console.log('Success!');
+                var text = String(data.result);
+                var lower = text.toLowerCase();
+                var isGood = /normal|not|no pneumonia|healthy/.test(lower);
+
+                var html = (isGood ? '✅ ' : '⚠️ ') + text;
+                var m = text.match(/(\d+(\.\d+)?)\s*%/);
+                if (m) {
+                    html += '<div class="bar"><div class="bar-fill" style="width:' + m[1] + '%"></div></div>';
+                }
+
+                $('#result')
+                    .removeClass('res-good res-bad')
+                    .addClass(isGood ? 'res-good' : 'res-bad')
+                    .html(html)
+                    .fadeIn(600);
+                $('#btn-predict').show().text('Predict again');
             },
+            error: function () {
+                $('.loader').hide();
+                $('#btn-predict').show();
+                $('#result').removeClass('res-good').addClass('res-bad')
+                    .text('Something went wrong. Please try again.').fadeIn(600);
+            }
         });
     });
-
 });

@@ -1,29 +1,71 @@
-{% extends "import.html" %} 
+{% extends "import.html" %}
 {% block content %}
 
-<center>
-<br><h2>Enhanced PNEUMONIA DETECTION Using Deep Learning</h2><br>
+<style>
+  body { background: linear-gradient(135deg, #0f2027, #203a43, #2c5364) !important; min-height: 100vh; }
+  .card-box {
+    max-width: 460px; margin: 40px auto; padding: 32px 24px;
+    background: #fff; border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .card-box h2 { font-size: 1.5rem; font-weight: 700; color: #203a43; margin: 0 0 6px; }
+  .subtitle { color: #6b7280; font-size: .95rem; margin-bottom: 24px; }
 
-    <form id="upload-file" method="post" enctype="multipart/form-data">
-         <input type="file" name="file" class="btn btn-success" id="imageUpload" accept=".png, .jpg, .jpeg">
-    </form>
+  .drop-zone {
+    display: block; padding: 36px 16px; cursor: pointer;
+    border: 2px dashed #4aa3a2; border-radius: 16px;
+    background: #f0fafa; color: #2c5364; transition: .2s;
+  }
+  .drop-zone:hover { background: #dff4f3; transform: translateY(-2px); }
+  .drop-zone .icon { font-size: 2.5rem; display: block; }
+  #imageUpload { display: none; }
 
+  #imagePreview {
+    width: 100% !important; max-width: 300px; height: auto !important;
+    border-radius: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.2); margin-top: 20px;
+  }
+  #btn-predict {
+    margin-top: 18px; padding: 12px 40px; border: 0; border-radius: 30px;
+    background: linear-gradient(90deg, #11998e, #38ef7d);
+    color: #fff; font-weight: 600; font-size: 1.1rem; transition: .2s;
+  }
+  #btn-predict:hover { transform: scale(1.05); box-shadow: 0 8px 20px rgba(17,153,142,.4); }
 
-    <div class="image-section" style="display:none;">
-         <img id="imagePreview"  class="img-responsive" src="#" style="width:300px;height:300px;"/><br><br>
-         <div>
-            <button type="button" class="btn btn-info btn-lg " id="btn-predict">Predict!</button>
-         </div>
-    </div>
+  .loader {
+    width: 46px; height: 46px; margin: 24px auto;
+    border: 5px solid #e5e7eb; border-top-color: #11998e;
+    border-radius: 50%; animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
+  #result { margin-top: 20px; font-size: 1.3rem; font-weight: 700; color: #203a43; }
+  .disclaimer { margin-top: 24px; font-size: .75rem; color: #9ca3af; }
+</style>
 
+<div class="card-box">
+  <h2>🫁 Pneumonia Detection</h2>
+  <p class="subtitle">Upload a chest X-ray and let the deep learning model analyze it.</p>
 
-    <div class="loader" style="display:none;"></div>
+  <form id="upload-file" method="post" enctype="multipart/form-data">
+    <label for="imageUpload" class="drop-zone">
+      <span class="icon">📤</span>
+      <strong>Click to choose an X-ray image</strong><br>
+      <small>PNG, JPG or JPEG</small>
+    </label>
+    <input type="file" name="file" id="imageUpload" accept=".png, .jpg, .jpeg">
+  </form>
 
-    <h3 id="result">
-        <span>{{ prediction }}</span>
-    </h3>
+  <div class="image-section" style="display:none;">
+    <img id="imagePreview" class="img-responsive" src="#"/><br>
+    <button type="button" class="btn btn-info btn-lg" id="btn-predict">Predict!</button>
+  </div>
 
+  <div class="loader" style="display:none;"></div>
 
-</center><br><br>
+  <h3 id="result"><span>{{ prediction }}</span></h3>
+
+  <p class="disclaimer">For educational use only. Not a medical diagnosis.</p>
+</div>
+
 {% endblock %}
